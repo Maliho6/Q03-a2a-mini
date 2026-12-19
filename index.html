@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>活动预算核算 · A2A-mini</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132745;--muted:#50647e;--line:#dae3ec;--blue:#2056d9;--green:#007358;--red:#be401f}
+body{margin:0;color:var(--ink);background:#f3f6fa;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main,nav{width:min(1120px,92vw);margin:auto}
+header{background:#102440;color:white}
+nav,.row,button,.brand,.pill{display:flex;align-items:center}
+nav,.row{justify-content:space-between;gap:12px}
+nav{height:68px}
+.brand{font:bold 21px 'Segoe UI',sans-serif;gap:12px;letter-spacing:.4px}
+small,.mono,code{font:13px/1.6 Consolas,monospace}
+nav small{color:#c9d8eb}
+h1,h2,p{margin:0}
+h1{font-size:30px;letter-spacing:.6px}
+h2{font-size:18px;line-height:1.4}
+.title{margin:28px 0 20px}
+.eyebrow{color:var(--blue);font-weight:bold;font-size:12px;letter-spacing:1.5px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:24px 26px;box-shadow:0 3px 8px #17396905}
+form{display:grid;grid-template-columns:1fr 1.2fr auto auto;gap:18px;align-items:end}
+label{display:block;font-weight:600;font-size:14px}
+.field{margin-top:7px;display:flex;align-items:center;border:1px solid #bdcbe0;border-radius:9px;padding:0 14px;color:var(--muted)}
+.field:focus-within{outline:2px solid #386dff}
+input{font:600 19px 'Segoe UI',sans-serif;border:0;outline:none;color:var(--ink);width:100%;min-width:0;height:44px}
+button,a{font:600 14px "Microsoft YaHei",sans-serif;cursor:pointer;color:var(--blue)}
+button{justify-content:center;gap:12px;border:0;border-radius:9px;padding:0 20px;height:46px;background:#edf3ff}
+button.primary{color:white;background:var(--blue);min-width:172px}
+button:hover{filter:brightness(.94)}
+button:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:1.13fr 1fr;gap:20px;margin:20px 0}
+.pill{border-radius:100px;background:#e2f6ee;color:var(--green);font-size:13px;font-weight:bold;padding:4px 12px;gap:7px}
+.over{color:var(--red);background:#ffede6}
+.metrics{margin:23px 0 17px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.dim,.metrics{color:var(--muted);font-size:14px}
+.metrics b{display:block;font:650 30px/1.4 "Segoe UI",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#gap{color:var(--green)}
+#gap.bad{color:var(--red)}
+.track{height:12px;background:#e6edf6;border-radius:4px;display:flex;overflow:hidden;gap:2px}
+.track i:first-child{background:#245cdb}
+.track i:nth-child(2){background:#74b7ed}
+.track i:last-child{background:#e96438}
+.key{margin:10px 0 22px;font-size:13px;color:var(--muted)}
+.key span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:#245cdb}
+.key span:nth-child(2):before{background:#74b7ed}
+.key span:last-child:before{background:#e96438}
+.advice{padding:16px 18px;background:#f3f7fe;border-radius:10px;line-height:1.8;font-size:15px}
+.advice strong{display:block;margin-bottom:4px;color:#204996;font-size:14px}
+.sub{margin-top:16px;font-size:13px;color:var(--muted)}
+.nodes{display:flex;align-items:center;gap:10px;margin:22px 0}
+.node{border:1px solid #c9d9f6;border-radius:11px;padding:11px 14px;background:#f5f8ff;flex:1}
+.node:last-child{border-color:#bde5d9;background:#f0fbf7}
+.node b{font-size:17px}
+.node small{color:var(--muted);display:block}
+.wire{color:#49739f;text-align:center;font:12px Consolas,monospace}
+.wire svg{display:block}
+.step{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:9px;margin:17px 0}
+.num{background:#ebf2ff;color:var(--blue);font:bold 13px/30px Consolas;text-align:center;border-radius:50%}
+.step small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.ok{color:var(--green);font:600 13px Consolas}
+.trace{padding-top:14px;border-top:1px solid var(--line);overflow-wrap:anywhere;color:var(--muted)}
+details{margin-bottom:20px}
+summary{cursor:pointer;font-weight:bold}
+pre{font:14px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#183663}
+footer{margin-bottom:24px;color:var(--muted);font-size:13px}
+a{text-decoration:none}
+a:hover{text-decoration:underline}
+#error{color:#aa351d;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:910px){.grid{grid-template-columns:1fr}form{grid-template-columns:1fr 1fr}.panel{padding:18px}button.primary{min-width:0}}
+@media(max-width:550px){h1{font-size:24px}.title,footer,.key{flex-wrap:wrap}.metrics b{font-size:21px}.node{padding:8px}.wire{width:34px}.wire svg{width:100%}.nodes{gap:5px}.node small,small{font-size:11px}nav small{display:none}.sub{font-size:12px}form{gap:12px}button{padding:0 9px}.mono{font-size:12px}.panel{padding:16px}.step{grid-template-columns:24px 1fr auto}.num{line-height:24px}}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke-width="3.4"><path d="M12 10H6v14h16" stroke="#87bbff"/><path d="M22 24h6V10H12" stroke="#60e2c9"/><circle cx="12" cy="10" r="4.5" fill="#60e2c9"/><circle cx="22" cy="24" r="4.5" fill="#87bbff"/></svg>A2A-mini</div>
+<small>PLANNER &nbsp; / &nbsp; ANALYST &nbsp; · &nbsp; LOCAL HTTP</small>
+</nav></header>
+<main>
+<div class="row title"><div><div class="eyebrow">Q03 &nbsp; / &nbsp; 双 AGENT 协作</div><h1>活动预算核算</h1></div>
+<div class="dim" id="stamp" role="status">等待核算</div></div>
+<form id="form" class="panel">
+<label>参加人数<span class="field"><input required id="people" type="number" min="1" max="1000000" step="1" value="18">人</span></label>
+<label>预算上限<span class="field"><input required id="budget" type="number" min="0" max="1000000000" step="1" value="1100">元</span></label>
+<button type="button" id="restore">恢复题设</button>
+<button class="primary" id="go">发起核算 <span aria-hidden="true">→</span></button>
+</form>
+<p role="alert" id="error" hidden></p>
+<div id="report" hidden>
+<div class="grid">
+<section class="panel" aria-live="polite">
+<div class="row"><h2>核算结果</h2><span id="state" class="pill"></span></div>
+<div class="metrics"><div>预计成本<b id="cost"></b></div><div>预算上限<b id="cap"></b></div><div><span id="gapLabel"></span><b id="gap"></b></div></div>
+<div class="track" aria-hidden="true"><i id="base"></i><i id="extra"></i><i id="excess"></i></div>
+<div class="row key"><span>预算内固定费用</span><span>预算内人员费用</span><span>超支</span></div>
+<div class="advice"><strong>Planner 建议</strong><p id="advice"></p></div>
+<p class="sub" id="formula"></p>
+</section>
+<section class="panel">
+<div class="row"><h2>HTTP 交接记录</h2><span id="ms" class="mono"></span></div>
+<div class="nodes"><div class="node"><b>Planner</b><small id="p"></small></div>
+<div class="wire">HTTP<svg width="60" height="22" viewBox="0 0 60 22" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M1 6H58L52 1M59 16H2L8 21"/></svg></div>
+<div class="node"><b>Analyst</b><small id="a"></small></div></div>
+<div class="step"><span class="num">01</span><div>发现能力 <a target="_blank" rel="noopener" id="card">Agent Card ↗</a><small id="get"></small></div><span class="ok" id="getStatus"></span></div>
+<div class="step"><span class="num">02</span><div>委派核算任务<small id="post"></small></div><span class="ok" id="postStatus"></span></div>
+<div class="step"><span class="num">03</span><div>接收结果并决策<small id="answer"></small></div><span class="ok">完成</span></div>
+<div class="trace mono" id="trace"></div>
+</section>
+</div>
+<details class="panel"><summary>查看完整请求与响应 JSON</summary><pre id="json"></pre></details>
+</div>
+<footer class="row"><span>A2A-mini / A2A-inspired　·　本机独立进程</span><a id="download" hidden>下载本次结果 ↓</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), put=(id,text)=>$(id).textContent=text;
+const fmt=x=>x.toLocaleString("en-US"), money=x=>"¥"+fmt(x);
+let file;
+function render(d){
+ const r=d.result, t=d.task.input, over=r.over_budget;
+ put("stamp","上次核算　"+d.time.slice(0,19).replace("T"," ")+"　·　"+t.people+" 人");
+ put("state",over?"超出预算":"可执行"); $("state").classList.toggle("over",over);
+ put("cost",money(r.cost)); put("cap",money(t.budget));
+ put("gapLabel",over?"超支金额":"可用结余"); put("gap",money(Math.abs(r.cost-t.budget)));
+ $("gap").classList.toggle("bad",over);
+ const total=Math.max(r.cost,t.budget);
+ function segment(id,amount){$(id).hidden=amount===0;$(id).style.width=100*amount/total+"%"}
+ segment("base",Math.min(r.fixed,t.budget));segment("extra",Math.max(0,Math.min(t.budget,r.cost)-r.fixed));segment("excess",r.over_by);
+ put("advice",d.conclusion);
+ put("formula","Analyst 核算　"+r.fixed+" 元 + "+r.unit+" 元/人 × "+t.people+" 人 = "+fmt(r.cost)+" 元");
+ for(const [key,agent] of [["p",d.planner],["a",r.analyst]])put(key,"PID "+agent.pid+"  ·  :"+agent.port);
+ put("ms",d.duration_ms+" ms");
+ $("card").href="http://127.0.0.1:"+r.analyst.port+d.discovery.path;
+ put("get","GET "+d.discovery.path);put("getStatus",d.discovery.status+" OK");
+ put("post","POST "+d.task.path+"  "+JSON.stringify(t));put("postStatus",d.task.status+" OK");
+ put("answer","cost: "+r.cost+"   over_budget: "+over);
+ put("trace","Trace ID　"+d.trace_id);put("json",JSON.stringify(d,null,2));
+ if(file)URL.revokeObjectURL(file);
+ file=URL.createObjectURL(new Blob([$("json").textContent],{type:"application/json"}));
+ $("download").href=file;$("download").download="result-"+d.trace_id+".json";
+ $("report").hidden=$("download").hidden=false;
+}
+async function run(init=false){
+ $("go").disabled=$("restore").disabled=true;$("error").hidden=true;
+ put("stamp","正在联络 Planner…");
+ try{
+ const body={people:$("people").valueAsNumber,budget:$("budget").valueAsNumber};
+ const response=await (init?fetch("/latest"):fetch("/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}));
+ const d=await response.json();
+ if(!response.ok)throw Error(d.error);
+ if(!d){put("stamp","等待首次核算");return}
+ if(init){$("people").value=d.task.input.people;$("budget").value=d.task.input.budget}
+ render(d);
+ }catch(e){$("report").hidden=$("download").hidden=true;$("error").hidden=false;put("error",e.message);put("stamp","核算失败，请重试")}
+ finally{$("go").disabled=$("restore").disabled=false}
+}
+$("form").onsubmit=e=>{e.preventDefault();run()};
+$("restore").onclick=()=>{$("form").reset();run()};
+run(true);
+</script>
+</body>
+</html>

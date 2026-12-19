@@ -1,0 +1,16 @@
+{
+  "name": "Analyst",
+  "version": "1.0.0",
+  "protocol": "A2A-mini / A2A-inspired",
+  "description": "按固定成本及人均成本核算活动预算。金额单位为整数元（CNY）。",
+  "skills": [
+    {
+      "id": "budget.check",
+      "method": "POST",
+      "path": "/tasks",
+      "input": {"people": "integer 1..1000000", "budget": "integer 0..1000000000"},
+      "output": ["cost", "over_budget", "over_by", "max_people", "fixed", "unit"],
+      "example": {"people": 18, "budget": 1100}
+    }
+  ]
+}
