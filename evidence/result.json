@@ -1,15 +1,16 @@
 {
-  "trace_id": "a42b5379c0a7472e928016bcb56aff85",
-  "time": "2026-12-19T15:25:56.267+08:00",
+  "trace_id": "05e9c0d4e15f47adae7e8790b0c055c8",
+  "time": "2026-12-19T15:55:48.631+08:00",
   "planner": {
     "agent": "Planner",
-    "pid": 19504,
-    "port": 54152
+    "pid": 36284,
+    "port": 64725
   },
   "discovery": {
     "path": "/.well-known/agent-card.json",
     "skill": "budget.check",
-    "status": 200
+    "status": 200,
+    "ms": 14.56
   },
   "task": {
     "path": "/tasks",
@@ -17,14 +18,15 @@
     "input": {
       "people": 18,
       "budget": 1100
-    }
+    },
+    "ms": 16.28
   },
   "result": {
-    "trace_id": "a42b5379c0a7472e928016bcb56aff85",
+    "trace_id": "05e9c0d4e15f47adae7e8790b0c055c8",
     "analyst": {
       "agent": "Analyst",
-      "pid": 34776,
-      "port": 54150
+      "pid": 37196,
+      "port": 64721
     },
     "cost": 1160,
     "over_budget": true,
@@ -33,6 +35,16 @@
     "fixed": 800,
     "unit": 20
   },
-  "duration_ms": 6.03,
+  "alternatives": [
+    {
+      "people": 15,
+      "budget": 1100
+    },
+    {
+      "people": 18,
+      "budget": 1160
+    }
+  ],
+  "duration_ms": 32.22,
   "conclusion": "原方案不可执行，超支 60 元。保留 18 人需将预算提高至 1,160 元。若预算不变，最多安排 15 人，需减少 3 人。"
 }

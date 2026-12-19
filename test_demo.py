@@ -6,6 +6,7 @@ from pathlib import Path
 
 from common import CARD_PATH, request
 from start_demo import services
+from verify_evidence import verify_result
 
 
 class DemoTests(unittest.TestCase):
@@ -81,6 +82,40 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(status, 502)
         self.assertNotIn("result", response)
         self.assertIn("Analyst", response["error"])
+
+    def test_alternatives_use_fresh_requests(self):
+        report = self.plan()
+        self.assertEqual(report["alternatives"], [
+            {"people": 15, "budget": 1100}, {"people": 18, "budget": 1160}])
+        for opt in report["alternatives"]:
+            updated = self.plan(**opt)
+            self.assertNotEqual(report["trace_id"], updated["trace_id"])
+            self.assertEqual(updated["result"]["cost"], opt["budget"])
+            self.assertEqual(updated["alternatives"], [])
+        self.assertEqual(self.plan(1, 0)["alternatives"], [{"people": 1, "budget": 820}])
+
+    def test_wrong_conclusion_is_detected(self):
+        report = self.plan()
+        verify_result(report, 18, 1100)
+        report["conclusion"] = "18 人预算充足，可以执行。"
+        with self.assertRaisesRegex(ValueError, "文字结论"):
+            verify_result(report, 18, 1100)
+
+    def test_actual_failure_and_restart(self):
+        port = self.p["port"]
+        data = {"people": 18, "budget": 1100}
+        self.assertEqual(request(port, "/recovery", data)[0], 403)
+        headers = {"Origin": f"http://127.0.0.1:{port}", "X-Demo-Action": "recovery"}
+        status, proof = request(port, "/recovery", data, timeout=35, headers=headers)
+        self.assertEqual(status, 200, proof)
+        self.assertTrue(proof["passed"])
+        self.assertEqual([s["status"] for s in proof["steps"]], [200, 502, 200])
+        self.assertNotIn("result", proof["steps"][1]["body"])
+        self.assertEqual(json.loads((self.out/"recovery.json").read_text(encoding="utf-8")), proof)
+        current = self.plan()
+        self.assertEqual(self.p, current["planner"])
+        self.assertNotEqual(self.a["pid"], current["result"]["analyst"]["pid"])
+        self.assertEqual(self.a["port"], current["result"]["analyst"]["port"])
 
 
 if __name__ == "__main__":

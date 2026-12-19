@@ -1,6 +1,8 @@
 """Local HTTP transport and structured access logs shared by the two processes."""
 import json
 import os
+import queue
+import signal
 import re
 import sys
 import threading
@@ -33,10 +35,10 @@ def validate(data):
     return data
 
 
-def request(port, path, data=None, trace=None):
+def request(port, path, data=None, trace=None, *, timeout=4, headers=None):
     """Use a direct loopback socket, even when the system has an HTTP proxy."""
-    conn = HTTPConnection(HOST, port, timeout=4)
-    headers = {"Content-Type": "application/json"}
+    conn = HTTPConnection(HOST, port, timeout=timeout)
+    headers = {"Content-Type": "application/json", **(headers or {})}
     if trace:
         headers["X-Trace-Id"] = trace
     try:
@@ -64,14 +66,15 @@ class Handler(BaseHTTPRequestHandler):
                     "ab") as log:
                 log.write(encode(record) + b"\n")
 
-    def reply(self, status, data):
-        html = isinstance(data, bytes)
-        body = data if html else encode(data)
-        if not html:
+    def reply(self, status, data, mime="application/json"):
+        asset = isinstance(data, bytes)
+        body = data if asset else encode(data)
+        if not asset:
             self.log("response", path=self.path, status=status, body=data)
         self.send_response(status)
-        self.send_header("Content-Type", ("text/html" if html else "application/json")
-                         + "; charset=utf-8")
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Trace-Id", self.trace)
         self.send_header("Cache-Control", "no-store")
@@ -111,9 +114,16 @@ def serve(role, handler, port, out, analyst_port=None, managed=False):
         server.out, server.role, server.analyst_port = out, role, analyst_port
         server.identity = dict(agent=role, pid=os.getpid(), port=server.server_port)
         server.latest = None
+        server.managed = managed
         if managed:
+            # Ctrl+C is handled by the parent. Children then see EOF on their pipes.
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
+            server.probe_lock = threading.Lock()
+            server.control = queue.Queue()
             def watch_parent():
-                sys.stdin.buffer.read(1)  # EOF when the launcher closes the pipe
+                # The launcher's private pipe carries lifecycle events only.
+                for line in sys.stdin.buffer:
+                    server.control.put(json.loads(line))
                 server.shutdown()
             threading.Thread(target=watch_parent, daemon=True).start()
         print(json.dumps(server.identity), flush=True)
